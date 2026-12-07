@@ -1,7 +1,7 @@
 # SEMS Threat Model
 
 Method: STRIDE, with a NIST SP 800-53 Rev. 5 control id only where the code matches that control.
-Last reviewed: November 20, 2026. Dependency findings below are still the November 11, 2026 OWASP Dependency-Check scan.
+Last reviewed: November 20, 2026. Dependency findings below are still the November 11, 2026 OWASP Dependency-Check scan, with GitHub Dependabot alerts #15, #16 and #22 cross-referenced on December 6, 2026.
 
 The file in the repository was empty at the start of this review, so earlier row wording could not be recovered. Rows 1, 2, and 8 are the claims that were still visible in this file before it was cleared (generic login error, BCrypt storage, audit rows omit passwords and session ids). Rows 4 and 9 are the object-level and lockout items this review was asked to settle. Rows marked **new** were added from the code. No `[verify]` tags remain.
 
@@ -69,7 +69,9 @@ Spring Boot 3.5.16 reached end of its free support window on June 30, 2026, so s
 | --- | --- | --- | --- | --- |
 | spring-core 6.2.19 | 14 CVEs (5 critical, 5 high, 3 medium, 1 low) | WebFlux, RSocket, Jetty 12 reactive adapter, XSLT views, FreeMarker, functional endpoints, server-sent events, WebSocket, multipart parts, Aalto XML, UrlHandlerFilter, UrlFileNameViewController, Content-Disposition from untrusted input, user-supplied SpEL | Not used. SEMS uses Spring MVC, Thymeleaf, and Tomcat only. | Accepted. Not applicable. |
 | spring-core 6.2.19 | CVE-2026-59282 (high) | Data binding applies user-supplied property paths, causing denial of service | Partly. Forms bind through `@ModelAttribute` to fixed form classes. | Accepted. Impact is availability only, on a local app. |
-| spring-core 6.2.19 | CVE-2026-59281 (medium) | XSS when rendering `Errors.getFieldErrors()` with no arguments | Not used. Templates use `th:errors`, and no code calls `getFieldError`. | Accepted. Not applicable. |
+| spring-core 6.2.19 | CVE-2026-59281 (medium) | XSS when rendering `Errors.getFieldErrors()` with no arguments | Not used. Templates use `th:errors`, and no code calls `getFieldError`. | Accepted. Not applicable. GitHub Dependabot alert #22 (reported on spring-web 6.2.19). |
+| spring-webmvc 6.2.19 | CVE-2026-47884 (critical) | `XsltView` rendering combined with a `"/**"` mapping where the view name is not set explicitly | Not used. There is no XSLT and no catch-all view mapping in `src/main`. Views are Thymeleaf templates. | Accepted. Not applicable. GitHub Dependabot alert #15. |
+| spring-webmvc 6.2.19 | CVE-2026-47890 (critical) | Stream corruption when Server-Sent Events render view fragments | Not used. There is no `SseEmitter`, event-stream endpoint, or fragment rendering in `src/main`. | Accepted. Not applicable. GitHub Dependabot alert #16. |
 | spring-core 6.2.19 | CVE-2026-59283 (critical) | SpEL `SimpleEvaluationContext` guard bypass with the SpEL compiler | Not used. No SpEL is evaluated from user input. | Accepted. Not applicable. |
 | spring-security-core 6.5.11 | CVE-2026-59270 (critical), 41707, 47841, 47842 | Embedded LDAP server, DPoP proofs, WebAuthn, `AesBytesEncryptor` | Not used. | Accepted. Not applicable. |
 | spring-security-core 6.5.11 | CVE-2026-59276 (medium) | Security-sensitive values compared without constant time | Possibly, inside the framework. Exploiting it needs many timed requests. | Accepted. Low residual risk on a local app. |
